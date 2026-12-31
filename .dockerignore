@@ -1,0 +1,9 @@
+.git
+.claude
+.qodo
+**/node_modules
+**/.env
+backend/storage/sessions/*
+backend/storage/resumes/*
+backend/public/assets
+backend/public/app.html

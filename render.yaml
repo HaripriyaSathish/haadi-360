@@ -1,0 +1,15 @@
+# Render > New > Blueprint reads this file. Render asks for the values marked "sync: false"; never write them here.
+services:
+  - type: web
+    name: haadi-360
+    runtime: docker
+    plan: free
+    region: ohio # same region as the Neon database
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: APP_KEY
+        generateValue: true

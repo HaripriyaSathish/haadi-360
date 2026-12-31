@@ -1,0 +1,13 @@
+node_modules/
+backend/.env
+backend/storage/sessions/*
+backend/storage/resumes/*
+!.htaccess
+backend/public/assets/
+backend/public/app.html
+.env
+.env.*
+!.env.example
+.claude/
+.qodo/
+*.log
