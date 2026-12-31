@@ -40,8 +40,14 @@ export function Contact({ s, name }) {
         </section>
       ) : <h1 className="sr">{name}</h1>}
       {s.info && <section id="info" className="wrap info"><h2>{s.info.title}</h2><p className="eyebrow">{s.info.subtitle}</p><dl>{s.info.items.map((x, i) => <div key={i}><dt><SymbolIcon name={x.icon} size={22} />{x.label}</dt><dd>{x.url ? <A href={x.url}>{x.value}</A> : x.value}</dd></div>)}</dl></section>}
-      {(s.enquiry || s.map) && <div className="contact-band"><div className="wrap">{s.enquiry && <Enquiry c={s.enquiry} />}{s.map && <section id="map" className="map" aria-label={s.map.place}><iframe title={s.map.place} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${encodeURIComponent(s.map.place)}&output=embed`} /></section>}</div></div>}
+      {(s.enquiry || s.map) && <div className="contact-band"><div className="wrap">{s.enquiry && <Enquiry c={s.enquiry} />}{s.map && <section id="map" className="map" aria-label={s.map.place}><iframe title={s.map.place} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={mapUrl(s.map)} /></section>}</div></div>}
       {s.closing && <section id="closing" className="wrap cta center"><Orbits /><div><Spark /><h2>{s.closing.title}</h2>{s.closing.text && <p>{s.closing.text}</p>}</div></section>}
     </>
   )
+}
+
+/** The exact location from the admin panel (coordinates, or a Google Maps search link), otherwise the place name. */
+function mapUrl({ place, location }) {
+  if (location?.startsWith('https://')) return `${location}&output=embed`
+  return `https://www.google.com/maps?q=${encodeURIComponent(location || place)}${location ? '&z=16' : ''}&output=embed`
 }

@@ -96,6 +96,7 @@ php backend/tools/reset-two-step.php
 - **Website pages** in the sidebar lists every page. Open a page to see its sections, then choose Edit.
 - **Show on website** shows or hides a section.
 - **View on website** opens that section in a new tab.
+- **Map**: open the Contact page, edit Map and paste coordinates or a Google Maps link under Exact location.
 - **Header & Footer** holds the menu, footer, social media links and WhatsApp number.
 - **Enquiries** and **Interest forms** hold everything visitors send, even if email is turned off.
 

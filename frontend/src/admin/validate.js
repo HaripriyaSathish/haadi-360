@@ -4,6 +4,12 @@ const checks = {
   url: (v) => (!/[\s"<>\\]/.test(v) && URL_OK.test(v) ? '' : 'Enter a page like /contact or a full address starting with https://'),
   phone: (v) => (/^\+[1-9]\d{9,14}$/.test(v) ? '' : 'Enter the number with its country code, for example +919344681820.'),
 }
+// The server reads the exact position out of the link
+checks.map = (v) => {
+  const m = v.match(/^\(?\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/)
+  if (m ? Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180 : /https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/i.test(v)) return ''
+  return m ? 'Latitude must be between -90 and 90, and longitude between -180 and 180.' : 'Enter latitude and longitude, for example 10.7905, 78.7047, or paste a Google Maps link.'
+}
 export function validateFields(fields, data, path = '', out = {}) {
   for (const f of fields) {
     const at = path + f.key

@@ -23,6 +23,48 @@ function valid_date(string $d): bool
     return $p && $p->format('Y-m-d') === $d;
 }
 
+/** The position or the searched place in a Google Maps address, or null when it has neither. */
+function map_from_url(string $url): ?string
+{
+    $n = '(-?\d{1,3}(?:\.\d+)?)';
+    parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+    $u = rawurldecode($url);
+    $pin = fn(string $lat, string $lng) => abs((float) $lat) <= 90 && abs((float) $lng) <= 180 ? "$lat, $lng" : null;
+    if (preg_match("/!3d$n!4d$n/", $u, $m)) return $pin($m[1], $m[2]);
+    $asked = '';
+    foreach (['q', 'query', 'destination', 'll'] as $k) {
+        if (!is_string($query[$k] ?? null) || $query[$k] === '') continue;
+        if (preg_match("/^(?:loc:)?\s*$n\s*,\s*$n$/", $query[$k], $m)) return $pin($m[1], $m[2]);
+        $asked = $asked ?: $query[$k];
+    }
+    if (preg_match("#/maps/(?:search|place)/$n,\s*\+?$n#", $u, $m)) return $pin($m[1], $m[2]);
+    if (preg_match("/!2d$n!3d$n/", $u, $m)) return $pin($m[2], $m[1]); // "Embed a map" links
+    if (preg_match("/@$n,$n/", $u, $m)) return $pin($m[1], $m[2]);
+    if ($asked === '' && preg_match('#/maps/(?:place|search)/([^/@?]+)#', $url, $m)) $asked = urldecode($m[1]);
+    $asked = clean($asked);
+    return $asked === '' ? null : 'https://www.google.com/maps?q=' . rawurlencode(mb_substr($asked, 0, 200));
+}
+
+/** Turns coordinates, a Google Maps link or its embed code into "latitude, longitude" (or a search link). Null when it cannot be used. */
+function map_location(string $v): ?string
+{
+    if (preg_match('/^\(?\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/', $v, $m)) return abs((float) $m[1]) <= 90 && abs((float) $m[2]) <= 180 ? "$m[1], $m[2]" : null;
+    if (preg_match('/<iframe[^>]+src="([^"]+)"/i', $v, $m)) $v = html_entity_decode($m[1]);
+    elseif (preg_match('#https?://\S+#', $v, $m)) $v = $m[0]; // phones share the name together with the link
+    for ($i = 0; $i < 4; $i++) { // short links lead to the full address; only Google's own addresses are ever opened
+        $p = parse_url($v);
+        $host = strtolower($p['host'] ?? '');
+        if (!in_array($p['scheme'] ?? '', ['http', 'https'], true) || isset($p['port']) || isset($p['user'])) return null;
+        if (preg_match('/^(www\.|maps\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/', $host)) return str_starts_with($host, 'maps.') || str_starts_with($p['path'] ?? '', '/maps') ? map_from_url($v) : null;
+        if ($host !== 'maps.app.goo.gl' && !($host === 'goo.gl' && str_starts_with($p['path'] ?? '', '/maps/'))) return null;
+        $h = curl_init(preg_replace('/^http:/', 'https:', $v));
+        curl_setopt_array($h, [CURLOPT_RETURNTRANSFER => true, CURLOPT_NOBODY => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 8, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
+        curl_exec($h);
+        $v = (string) curl_getinfo($h, CURLINFO_REDIRECT_URL);
+    }
+    return null;
+}
+
 /** Validates one section against its field list. Returns clean content; fills $errors with path => message. */
 function validate_fields(array $fields, array $data, array &$errors, string $path = ''): array
 {
@@ -69,8 +111,10 @@ function validate_fields(array $fields, array $data, array &$errors, string $pat
             'select' => in_array($s, $f['options'], true) ? null : 'Choose an option from the list.',
             'date' => valid_date($s) ? null : 'Enter a valid date.',
             'phone' => preg_match('/^\+[1-9]\d{9,14}$/', $s) ? null : 'Enter the number with its country code, for example +919344681820.',
+            'map' => ($map = map_location($s)) !== null ? null : 'This location could not be read. In Google Maps, right-click your office, choose the numbers at the top and paste them here, for example 10.7905, 78.7047.',
             default => null,
         };
+        if ($f['type'] === 'map' && !$err) $out[$k] = $map;
         if ($err) $errors[$at] = $err;
     }
     return $out;
