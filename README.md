@@ -98,6 +98,7 @@ php backend/tools/reset-two-step.php
 - **View on website** opens that section in a new tab.
 - **Map**: open the Contact page, edit Map and paste coordinates or a Google Maps link under Exact location.
 - **PDF on a button**: open Our Services, edit a service, open the button and choose Upload PDF. The button then downloads that PDF. Remove PDF makes it open its link again.
+- **robots.txt and sitemap.xml** are files in `backend/public`. Add new pages to `sitemap.xml` by hand.
 - **Header & Footer** holds the menu, footer, social media links and WhatsApp number.
 - **Enquiries** and **Interest forms** hold everything visitors send, even if email is turned off.
 

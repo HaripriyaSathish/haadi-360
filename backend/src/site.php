@@ -149,6 +149,9 @@ function render_page(string $path, string $host = ''): array
 
 function text_file(string $path): ?array
 {
+    // backend/public/robots.txt and sitemap.xml are used as they are; without them the website writes its own
+    $types = ['/robots.txt' => 'text/plain', '/sitemap.xml' => 'application/xml'];
+    if (isset($types[$path]) && is_file(ROOT . "/public$path")) return [$types[$path], file_get_contents(ROOT . "/public$path")];
     $base = site_url();
     if ($path === '/robots.txt') {
         $bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', '*'];
