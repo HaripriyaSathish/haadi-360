@@ -20,6 +20,10 @@ if (!is_pg()) {
 db()->exec(file_get_contents(__DIR__ . '/database/' . (is_pg() ? 'schema.pgsql.sql' : 'schema.sql')));
 /** Adds a row unless it exists. */
 $add = fn(string $into, array $v) => q('INSERT ' . (is_pg() ? '' : 'IGNORE ') . "INTO $into VALUES (" . implode(',', array_fill(0, count($v), '?')) . ')' . (is_pg() ? ' ON CONFLICT DO NOTHING' : ''), $v)->rowCount();
+$addMedia = function (string $f) use ($add): void {
+    [$w, $h] = getimagesize($f) ?: [null, null]; // a PDF has no width and height
+    $add('media (url, name, mime, size_bytes, width, height)', ['/uploads/' . basename($f), basename($f), mime_content_type($f), filesize($f), $w, $h]);
+};
 
 $n = 0;
 $order = 0;
@@ -30,13 +34,17 @@ foreach (require __DIR__ . '/config/sections.php' as $slug => $p) {
     foreach ($p['sections'] as $key => $s) $n += $add('sections (page_id, section_key, content, sort_order)', [$pid, $key, json_encode($s['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $i++]);
     foreach ($p['sections'] as $key => $s) {
         $old = json_decode(q('SELECT content FROM sections WHERE page_id = ? AND section_key = ?', [$pid, $key])->fetchColumn(), true);
-        if (array_diff_key($s['content'], $old)) q('UPDATE sections SET content = ? WHERE page_id = ? AND section_key = ?', [json_encode($old + $s['content'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $pid, $key]);
+        $new = $old + $s['content'];
+        // a button saved before buttons could have a PDF gets its starting PDF once
+        foreach ($s['content']['buttons'] ?? [] as $b) foreach ($new['buttons'] as $j => $row) {
+            if (!isset($b['file']) || isset($row['file']) || $row['label'] !== $b['label']) continue;
+            $new['buttons'][$j]['file'] = $b['file'];
+            $addMedia(__DIR__ . '/public' . $b['file']);
+        }
+        if ($new != $old) q('UPDATE sections SET content = ? WHERE page_id = ? AND section_key = ?', [json_encode($new, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $pid, $key]);
     }
 }
 // on Render this runs at every start: images the client deleted must not come back
-if (!is_pg() || !q('SELECT COUNT(*) FROM media')->fetchColumn()) foreach (glob(__DIR__ . '/public/uploads/*.{webp,png,jpg,gif}', GLOB_BRACE) as $f) {
-    [$w, $h] = getimagesize($f);
-    $add('media (url, name, mime, size_bytes, width, height)', ['/uploads/' . basename($f), basename($f), mime_content_type($f), filesize($f), $w, $h]);
-}
+if (!is_pg() || !q('SELECT COUNT(*) FROM media')->fetchColumn()) foreach (glob(__DIR__ . '/public/uploads/*.{webp,png,jpg,gif,pdf}', GLOB_BRACE) as $f) $addMedia($f);
 if (!q('SELECT COUNT(*) FROM admins')->fetchColumn()) q('INSERT INTO admins (username, password_hash) VALUES (?, ?)', ['admin', password_hash('admin123', PASSWORD_BCRYPT, ['cost' => 12])]);
 echo "Database '$name' is ready. Sections added: $n.\n";

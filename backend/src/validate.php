@@ -107,6 +107,7 @@ function validate_fields(array $fields, array $data, array &$errors, string $pat
         $err = match ($f['type']) {
             'url' => valid_url($s) ? null : 'Enter a page like /contact or a full address starting with https://',
             'image' => preg_match('#^/uploads/[\w-]+\.(webp|png|jpe?g|gif)$#', $s) ? null : 'Choose an image from the media library.',
+            'pdf' => preg_match('#^/uploads/[\w-]+\.pdf$#D', $s) ? null : 'Choose a PDF from the media library.',
             'icon' => in_array($s, ICONS, true) ? null : 'Choose an icon from the list.',
             'select' => in_array($s, $f['options'], true) ? null : 'Choose an option from the list.',
             'date' => valid_date($s) ? null : 'Enter a valid date.',

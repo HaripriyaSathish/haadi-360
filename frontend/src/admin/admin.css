@@ -154,6 +154,9 @@
 .thumb { display: block; width: 100%; padding: 0; border: 1px solid #dbe3d7; border-radius: 12px; background: #fff; overflow: hidden; text-align: left; }
 button.thumb:hover, .thumb.on { border-color: var(--green-2); box-shadow: 0 0 0 2px var(--green-2); }
 .thumb img { width: 100%; height: 140px; background: var(--mist); object-fit: contain; }
+.thumb-pdf { display: grid; place-content: center; justify-items: center; gap: 6px; height: 140px; background: var(--mist); color: var(--green); font-weight: 600; }
+.pdf-field { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pdf-field a { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-weight: 600; overflow-wrap: anywhere; }
 .thumb-name { display: block; padding: 10px 12px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .thumb-name svg { display: inline; margin-right: 6px; vertical-align: -3px; }
 .thumb-name small { display: block; font-size: 14px; color: #56625c; }

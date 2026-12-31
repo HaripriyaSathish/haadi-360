@@ -97,6 +97,7 @@ php backend/tools/reset-two-step.php
 - **Show on website** shows or hides a section.
 - **View on website** opens that section in a new tab.
 - **Map**: open the Contact page, edit Map and paste coordinates or a Google Maps link under Exact location.
+- **PDF on a button**: open Our Services, edit a service, open the button and choose Upload PDF. The button then downloads that PDF. Remove PDF makes it open its link again.
 - **Header & Footer** holds the menu, footer, social media links and WhatsApp number.
 - **Enquiries** and **Interest forms** hold everything visitors send, even if email is turned off.
 

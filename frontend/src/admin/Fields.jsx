@@ -1,5 +1,5 @@
 import { createContext, useContext, useId, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, ImageOff, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, FileText, ImageOff, Plus, Trash2 } from 'lucide-react'
 import { ContentIcon, contentIcons } from '../lib/icons.jsx'
 import { MediaPicker } from './Media.jsx'
 import { CloseButton, Dialog, Input, Switch, usePopup } from './ui.jsx'
@@ -16,6 +16,7 @@ function Field({ f, at, value, onChange }) {
   const common = { label: f.label, required: f.required, help: f.help, error, onBlur: () => touch(at) }
   if (f.type === 'bool') return <div className="f"><Switch checked={!!value} onChange={onChange} label={f.label} /></div>
   if (f.type === 'image') return <ImageField f={f} value={value} onChange={onChange} error={error} />
+  if (f.type === 'pdf') return <PdfField f={f} value={value} onChange={onChange} error={error} />
   if (f.type === 'icon') return <IconField f={f} value={value} onChange={onChange} error={error} />
   if (f.type === 'list' || f.type === 'strings') return <Rows f={f} at={at} value={value || []} onChange={onChange} error={error} />
   const set = (e) => onChange(e.target.value)
@@ -33,6 +34,18 @@ function ImageField({ f, value, onChange, error }) {
       <div className="image-field">{value ? <img src={value} alt="" /> : <span className="no-image"><ImageOff aria-hidden="true" /></span>}<button type="button" className="abtn ghost" aria-invalid={!!error} onClick={() => setOpen(true)}>{value ? 'Change image' : 'Choose image'}</button></div>
       {error && <p className="f-error">{error}</p>}
       {open && <MediaPicker value={value} onPick={(u) => { onChange(u); setOpen(false) }} onClose={() => setOpen(false)} />}
+    </div>
+  )
+}
+function PdfField({ f, value, onChange, error }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="f full" role="group" aria-label={f.label}>
+      <span className="f-label">{f.label}</span>
+      {f.help && <p className="f-help">{f.help}</p>}
+      <div className="pdf-field">{value && <a href={value} target="_blank" rel="noopener noreferrer"><FileText size={20} aria-hidden="true" />{value.split('/').pop()}</a>}<button type="button" className="abtn ghost" aria-invalid={!!error} onClick={() => setOpen(true)}>{value ? 'Change PDF' : 'Choose PDF'}</button>{value && <button type="button" className="abtn ghost" onClick={() => onChange('')}>Remove PDF</button>}</div>
+      {error && <p className="f-error">{error}</p>}
+      {open && <MediaPicker pdf value={value} onPick={(u) => { onChange(u); setOpen(false) }} onClose={() => setOpen(false)} />}
     </div>
   )
 }

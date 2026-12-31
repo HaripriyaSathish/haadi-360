@@ -31,7 +31,7 @@ try {
 
     // Static files (reached with PHP's built-in server, or when an uploaded image has to come back from the database)
     if (preg_match('#^/(uploads|assets)/[\w-][\w.-]*$|^/[\w-]+\.png$#', $path) && (is_file(__DIR__ . $path) || (str_starts_with($path, '/uploads/') && restore_file("/public$path")))) {
-        $types = ['webp' => 'image/webp', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'js' => 'text/javascript', 'css' => 'text/css', 'woff2' => 'font/woff2', 'svg' => 'image/svg+xml'];
+        $types = ['webp' => 'image/webp', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'gif' => 'image/gif', 'pdf' => 'application/pdf', 'js' => 'text/javascript', 'css' => 'text/css', 'woff2' => 'font/woff2', 'svg' => 'image/svg+xml'];
         header('Content-Type: ' . ($types[pathinfo($path, PATHINFO_EXTENSION)] ?? 'application/octet-stream'));
         header('Cache-Control: public, max-age=' . (str_starts_with($path, '/assets/') ? '31536000, immutable' : '86400'));
         header('Content-Length: ' . filesize(__DIR__ . $path));

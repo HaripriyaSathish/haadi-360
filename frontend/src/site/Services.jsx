@@ -15,7 +15,7 @@ export function Services({ s, name }) {
         <Reveal as="section" at={.25} id={k} key={k} className={`service ${i % 2 ? 'tint' : ''}`}>
           <div className="wrap">
             <div className="service-photo"><img className={`shape-${i}`} src={s[k].image} alt={s[k].image_alt} width="1300" height="975" /></div>
-            <div className="service-text"><h2>{s[k].title}</h2><p>{s[k].text}</p><CheckList items={s[k].points} /><div className="btns">{s[k].buttons.map((b, j) => <Button key={j} href={b.url}>{b.label}</Button>)}</div></div>
+            <div className="service-text"><h2>{s[k].title}</h2><p>{s[k].text}</p><CheckList items={s[k].points} /><div className="btns">{s[k].buttons.map((b, j) => <Button key={j} href={b.url} file={b.file}>{b.label}</Button>)}</div></div>
           </div>
         </Reveal>
       ))}

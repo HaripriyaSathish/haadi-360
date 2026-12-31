@@ -100,7 +100,7 @@ function Panel({ me, setState }) {
 function Dashboard({ pages, stats }) {
   if (!stats) return <Loading />
   const hidden = pages.flatMap((p) => p.sections.filter((s) => !s.visible).map((s) => ({ p, s })))
-  const cards = [['/admin/enquiries', InboxIcon, stats.enquiries_new, 'New enquiries', `${stats.enquiries} in total`], ['/admin/applications', UserRoundCheck, stats.applications_new, 'New interest forms', `${stats.applications} in total`], ['/admin/media', Images, stats.media, 'Images', 'In the media library'], ['/admin/smtp', Mail, stats.smtp_ready ? 'On' : 'Off', 'Email notifications', stats.smtp_ready ? 'Form entries are emailed to you' : 'Set up to get form entries by email']]
+  const cards = [['/admin/enquiries', InboxIcon, stats.enquiries_new, 'New enquiries', `${stats.enquiries} in total`], ['/admin/applications', UserRoundCheck, stats.applications_new, 'New interest forms', `${stats.applications} in total`], ['/admin/media', Images, stats.media, 'Images and PDFs', 'In the media library'], ['/admin/smtp', Mail, stats.smtp_ready ? 'On' : 'Off', 'Email notifications', stats.smtp_ready ? 'Form entries are emailed to you' : 'Set up to get form entries by email']]
   return (
     <>
       <PageHead icon={LayoutDashboard} title="Dashboard" text="Choose a page to edit, or check new messages." />

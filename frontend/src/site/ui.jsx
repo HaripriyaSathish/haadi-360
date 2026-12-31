@@ -9,7 +9,8 @@ export function A({ href, children, ...rest }) {
   if (/^(mailto:|tel:)/.test(href)) return <a href={href} {...rest}>{children}</a>
   return <Link to={href} {...rest}>{children}</Link>
 }
-export const Button = ({ href, children, outline, arrow }) => (href && children ? <A href={href} className={outline ? 'btn outline' : 'btn'}>{children}{arrow && <ArrowRight size={18} aria-hidden="true" />}</A> : null)
+/** file: a PDF that downloads instead of opening the link */
+export const Button = ({ href, file, children, outline, arrow }) => (file && children ? <a href={file} download className={outline ? 'btn outline' : 'btn'}>{children}</a> : href && children ? <A href={href} className={outline ? 'btn outline' : 'btn'}>{children}{arrow && <ArrowRight size={18} aria-hidden="true" />}</A> : null)
 export const Lines = ({ text, highlight }) => <>{text.split('\n').map((l, i) => <span key={i}>{i > 0 && <br />}{l}</span>)}{highlight && <> <span className="gold">{highlight}</span></>}</>
 export const Paragraphs = ({ text, className }) => text.split(/\n\s*\n/).filter(Boolean).map((p, i) => <p key={i} className={className}>{p}</p>)
 

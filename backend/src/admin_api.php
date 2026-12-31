@@ -42,18 +42,21 @@ function handle_auth(string $action, string $method): never
     throw new ApiError(404, 'Not found.');
 }
 
-function save_image(array $file): array
+function save_media(array $file): array
 {
-    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > 5 * 1024 * 1024) throw new ApiError(422, 'The image must be 5 MB or smaller.');
-    if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) throw new ApiError(422, 'The image could not be uploaded. Try again.');
+    if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $file['size'] > 5 * 1024 * 1024) throw new ApiError(422, 'The file must be 5 MB or smaller.');
+    if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) throw new ApiError(422, 'The file could not be uploaded. Try again.');
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime] ?? null;
-    $size = $ext ? @getimagesize($file['tmp_name']) : false;
-    if (!$size) throw new ApiError(422, 'Upload a JPG, PNG, WebP or GIF image.');
+    $pdf = $mime === 'application/pdf';
+    $ext = $pdf ? 'pdf' : ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime] ?? null;
+    $size = $pdf ? [null, null] : ($ext ? @getimagesize($file['tmp_name']) : false);
+    if (!$size) throw new ApiError(422, 'Upload a JPG, PNG, WebP or GIF image, or a PDF.');
     if ($size[0] > 6000 || $size[1] > 6000) throw new ApiError(422, 'The image must be at most 6000 pixels wide and tall.');
-    $url = '/uploads/' . bin2hex(random_bytes(12)) . ".$ext";
-    if (!move_uploaded_file($file['tmp_name'], ROOT . "/public$url")) throw new RuntimeException('Image could not be stored.');
-    $name = mb_substr(preg_replace('/[^\p{L}\p{N} ._-]/u', '', mb_scrub(basename((string) $file['name']))) ?: "image.$ext", -190);
+    // visitors see the name of a PDF when it downloads, so it keeps its own name
+    $own = $pdf ? trim(mb_substr(preg_replace('/[^A-Za-z0-9]+/', '-', pathinfo((string) $file['name'], PATHINFO_FILENAME)), 0, 80), '-') : '';
+    $url = '/uploads/' . ($own !== '' ? $own . '-' . bin2hex(random_bytes(3)) : bin2hex(random_bytes(12))) . ".$ext";
+    if (!move_uploaded_file($file['tmp_name'], ROOT . "/public$url")) throw new RuntimeException('File could not be stored.');
+    $name = mb_substr(preg_replace('/[^\p{L}\p{N} ._-]/u', '', mb_scrub(basename((string) $file['name']))) ?: "file.$ext", -190);
     keep_file("/public$url");
     $id = insert_id('INSERT INTO media (url, name, mime, size_bytes, width, height) VALUES (?,?,?,?,?,?)', [$url, $name, $mime, $file['size'], $size[0], $size[1]]);
     return q('SELECT * FROM media WHERE id = ?', [$id])->fetch();
@@ -125,17 +128,17 @@ function handle_admin(array $seg, string $method): never
         case 'GET media':
             json_out(q('SELECT * FROM media ORDER BY id DESC')->fetchAll());
         case 'POST media':
-            if (empty($_FILES['file'])) throw new ApiError(422, 'Choose an image of 5 MB or smaller.');
-            $m = save_image($_FILES['file']);
-            log_activity("Uploaded image {$m['name']}", $aid);
+            if (empty($_FILES['file'])) throw new ApiError(422, 'Choose a file of 5 MB or smaller.');
+            $m = save_media($_FILES['file']);
+            log_activity("Uploaded {$m['name']}", $aid);
             json_out($m, 201);
         case 'DELETE media':
-            $m = q('SELECT * FROM media WHERE id = ?', [$id])->fetch() ?: throw new ApiError(404, 'Image not found.');
+            $m = q('SELECT * FROM media WHERE id = ?', [$id])->fetch() ?: throw new ApiError(404, 'File not found.');
             $used = q("SELECT p.title, s.section_key, p.slug FROM sections s JOIN pages p ON p.id = s.page_id WHERE " . (is_pg() ? "POSITION(? IN REPLACE(s.content::text, '\\/', '/')) > 0" : "JSON_SEARCH(s.content, 'one', ?) IS NOT NULL") . ' LIMIT 1', [is_pg() ? "\"{$m['url']}\"" : $m['url']])->fetch();
-            if ($used) throw new ApiError(409, "This image is used in {$used['title']} > " . schema()[$used['slug']]['sections'][$used['section_key']]['name'] . '. Choose another image there first.');
+            if ($used) throw new ApiError(409, "This file is used in {$used['title']} > " . schema()[$used['slug']]['sections'][$used['section_key']]['name'] . '. Choose another one there first.');
             q('DELETE FROM media WHERE id = ?', [$id]);
             forget_file('/public' . $m['url']);
-            log_activity("Deleted image {$m['name']}", $aid);
+            log_activity("Deleted {$m['name']}", $aid);
             json_out(['ok' => true]);
         case 'GET enquiries':
         case 'GET applications':

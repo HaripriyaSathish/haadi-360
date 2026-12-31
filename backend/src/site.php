@@ -57,14 +57,14 @@ function section_html(array $fields, array $c, bool $isFirst): string
     foreach ($fields as $f) {
         $k = $f['key'];
         $v = $c[$k] ?? '';
-        if (!empty($f['quiet']) || $v === '' || $v === [] || in_array($f['type'], ['url', 'icon', 'bool'], true) || str_ends_with($k, '_alt') || str_ends_with($k, 'success_message') || $k === 'highlight') continue;
+        if (!empty($f['quiet']) || $v === '' || $v === [] || in_array($f['type'], ['url', 'icon', 'bool', 'pdf'], true) || str_ends_with($k, '_alt') || str_ends_with($k, 'success_message') || $k === 'highlight') continue;
         if ($f['type'] === 'image') {
             $h .= '<img src="' . e($v) . '" alt="' . e($c[$k . '_alt'] ?? $c['image_alt'] ?? $c['name'] ?? '') . '" loading="lazy">';
         } elseif ($f['type'] === 'strings') {
             $h .= '<ul>' . implode('', array_map(fn($x) => '<li>' . e($x) . '</li>', $v)) . '</ul>';
         } elseif ($f['type'] === 'list') {
             $h .= '<ul>';
-            foreach ($v as $row) $h .= '<li>' . (isset($row['label'], $row['url']) && $row['url'] !== '' ? '<a href="' . e($row['url']) . '">' . e($row['value'] ?? $row['label']) . '</a>' : section_html($f['fields'], $row, false)) . '</li>';
+            foreach ($v as $row) $h .= '<li>' . (isset($row['label'], $row['url']) && $row['url'] !== '' ? '<a href="' . e(($row['file'] ?? '') ?: $row['url']) . '">' . e($row['value'] ?? $row['label']) . '</a>' : section_html($f['fields'], $row, false)) . '</li>';
             $h .= '</ul>';
         } elseif (($k === 'title' || $k === 'heading' || $k === 'name') && isset($c[$k])) {
             $tag = $isFirst ? 'h1' : (isset($f['_sub']) ? 'h3' : 'h2');
