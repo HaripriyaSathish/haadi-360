@@ -51,8 +51,8 @@ function connect_pg(string $url): PDO
     $u = parse_url($url);
     if (!isset($u['host'], $u['user'], $u['path'])) throw new RuntimeException('DATABASE_URL is not a PostgreSQL address.');
     $dsn = "pgsql:host={$u['host']};port=" . ($u['port'] ?? 5432) . ';dbname=' . rawurldecode(trim($u['path'], '/')) . ';sslmode=require';
-    // older PostgreSQL libraries (XAMPP) need the Neon endpoint name
-    if (str_ends_with($u['host'], '.neon.tech')) $dsn .= ";options='endpoint=" . preg_replace('/-pooler$/', '', explode('.', $u['host'])[0]) . "'";
+    // older PostgreSQL libraries (XAMPP) need the Neon endpoint name. It must match the host name exactly, or newer ones (Render) are refused
+    if (str_ends_with($u['host'], '.neon.tech')) $dsn .= ";options='endpoint=" . explode('.', $u['host'])[0] . "'";
     // Neon's connection pooler can give each query another connection, so nothing may depend on the previous query
     return new PDO($dsn, rawurldecode($u['user']), rawurldecode($u['pass'] ?? ''), PDO_OPTIONS + [PDO::PGSQL_ATTR_DISABLE_PREPARES => true]);
 }
